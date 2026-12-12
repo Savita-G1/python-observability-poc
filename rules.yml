@@ -1,0 +1,10 @@
+groups:
+  - name: python-app
+    rules:
+      - alert: HighErrorRate
+        expr: sum(rate(app_requests_total{status="500"}[1m])) > 0.05
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Too many 500 errors"
