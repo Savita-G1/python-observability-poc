@@ -1,0 +1,26 @@
+services:
+  otel-collector:
+    image: otel/opentelemetry-collector-contrib:latest
+    command: ["--config=/etc/otel.yaml"]
+    volumes: ["./otel-collector.yaml:/etc/otel.yaml"]
+    ports: ["4317:4317", "4318:4318"]
+    depends_on: [loki, tempo, mimir]
+  loki:
+    image: grafana/loki:latest
+    ports: ["3100:3100"]
+  tempo:
+    image: grafana/tempo:latest
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes: ["./tempo.yaml:/etc/tempo.yaml"]
+  mimir:
+    image: grafana/mimir:latest
+    command: ["-config.file=/etc/mimir.yaml"]
+    volumes: ["./mimir.yaml:/etc/mimir.yaml"]
+  grafana:
+    image: grafana/grafana:latest
+    ports: ["3000:3000"]
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Admin
+    volumes: ["./grafana/datasources.yaml:/etc/grafana/provisioning/datasources/ds.yaml"]
+    depends_on: [loki, tempo, mimir]
