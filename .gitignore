@@ -16,3 +16,4 @@ data/
 # Editor / OS
 .vscode/
 .idea/
+*.bak
